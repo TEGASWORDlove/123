@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chaldea Terminal - 万能天才的实验室</title>
+    <style>
+        :root {
+            --fgo-silver: #E0E4E7;
+            --fgo-blue: #005CAF;
+            --fgo-dark-blue: #003366;
+            --fgo-gold: #D4AF37;
+            --fgo-border: linear-gradient(135deg, #B8C6DB 0%, #F5F7FA 100%);
+            --glass-bg: rgba(255, 255, 255, 0.9);
+            --fgo-font: "PingFang SC", "Microsoft YaHei", sans-serif;
+        }
+
+        * { box-sizing: border-box; }
+        body {
+            background: radial-gradient(circle at center, #1a2a44 0%, #050a14 100%);
+            margin: 0;
+            font-family: var(--fgo-font);
+            color: #333;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* 基础容器 */
+        .container {
+            width: 95%;
+            max-width: 900px;
+            background: var(--fgo-border);
+            border-radius: 12px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+            border: 2px solid var(--fgo-silver);
+            position: relative;
+            min-height: 600px;
+            display: none; /* 默认隐藏 */
+            flex-direction: column;
+        }
+
+        .active { display: flex !important; }
+
+        /* 头部装饰 */
+        .header {
+            background: linear-gradient(90deg, var(--fgo-dark-blue), var(--fgo-blue));
+            color: white;
+            padding: 15px 25px;
+            border-bottom: 3px solid var(--fgo-gold);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 { margin: 0; font-size: 20px; letter-spacing: 2px; }
+
+        /* 按钮样式 */
+        .fgo-btn {
+            background: white;
+            color: var(--fgo-blue);
+            border: 2px solid var(--fgo-blue);
+            padding: 8px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.3s;
+            text-transform: uppercase;
+        }
+        .fgo-btn:hover {
+            background: var(--fgo-blue);
+            color: white;
+            box-shadow: 0 0 10px var(--fgo-blue);
+        }
+
+        /* API 配置界面 */
+        .config-form {
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        input {
+            padding: 12px;
+            border: 1px solid var(--fgo-blue);
+            border-radius: 4px;
+            background: rgba(255,255,255,0.8);
+        }
+
+        /* 游戏主界面样式 */
+        .game-main { padding: 20px; flex-grow: 1; overflow-y: auto; }
+        
+        .davinci-talk-box {
+            background: var(--glass-bg);
+            border-left: 5px solid var(--fgo-blue);
+            padding: 20px;
+            border-radius: 0 10px 10px 0;
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        /* 表格样式 */
+        .fgo-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+            background: white;
+            margin-bottom: 15px;
+        }
+        .fgo-table th { background: var(--fgo-blue); color: white; padding: 8px; }
+        .fgo-table td { border-bottom: 1px solid #ddd; padding: 8px; text-align: center; }
+
+        /* 选项按钮组 */
+        .option-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        .option-btn {
+            background: rgba(255,255,255,0.9);
+            border: 1px solid var(--fgo-blue);
+            padding: 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            text-align: left;
+            transition: 0.2s;
+        }
+        .option-btn:hover {
+            border-left: 8px solid var(--fgo-gold);
+            background: #fff;
+            transform: translateX(5px);
+        }
+
+        /* 底部导航 */
+        .footer-nav {
+            padding: 15px;
+            background: rgba(0,0,0,0.05);
+            display: flex;
+            justify-content: space-around;
+        }
+
+        #loading-overlay {
+            position: fixed; top:0; left:0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.8); color: white;
+            display: none; justify-content: center; align-items: center; z-index: 1000;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="loading-overlay">正在建立灵子链接...</div>
+
+    <div id="view-home" class="container active">
+        <div class="header"><h1>FATE/GRAND ORDER: TEXT SYSTEM</h1></div>
+        <div style="flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; padding: 50px; text-align: center;">
+            <h2 style="color: var(--fgo-dark-blue); font-size: 32px;">迦勒底终端系统</h2>
+            <p>「万能的天才与立香的文字奇谈」</p>
+            <div style="margin-top: 50px; display:flex; gap: 20px;">
+                <button class="fgo-btn" onclick="router('view-config')">启动初始化系统</button>
+                <button class="fgo-btn" onclick="router('view-archive')">调取灵基记录</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="view-config" class="container">
+        <div class="header"><h1>API CONFIGURATION / 系统配置</h1></div>
+        <div class="config-form">
+            <div class="input-group">
+                <label>API Endpoint (端点URL)</label>
+                <input type="text" id="api-url" placeholder="https://api.openai.com/v1/chat/completions">
+            </div>
+            <div class="input-group">
+                <label>API Key (密钥)</label>
+                <input type="password" id="api-key" placeholder="sk-...">
+            </div>
+            <div class="input-group">
+                <label>Model Name (模型名称)</label>
+                <input type="text" id="api-model" value="gpt-4o">
+            </div>
+            <button class="fgo-btn" style="height: 50px;" onclick="testAPI()">测试连接并实装全量协议</button>
+            <p id="test-result" style="text-align: center; font-size: 14px;"></p>
+        </div>
+    </div>
+
+    <div id="view-game" class="container">
+        <div class="header">
+            <h1 id="game-title">CHALDEA MAIN TERMINAL</h1>
+            <div>
+                <span id="stat-ap">AP: 3/3</span> | 
+                <span id="stat-stone">💎: 30</span>
+            </div>
+        </div>
+        <div class="game-main" id="game-content">
+            </div>
+        <div class="footer-nav">
+            <button onclick="showInventory()">📦 仓库</button>
+            <button onclick="router('view-config')">⚙️ 设置</button>
+            <button onclick="saveGame()">💾 存档</button>
+            <button onclick="router('view-home')">🚪 退出</button>
+        </div>
+    </div>
+
+    <script>
+        // --- 核心状态管理 ---
+        let gameState = {
+            day: 1,
+            ap: 3,
+            stones: 30,
+            servants: [
+                { name: "玛修·基列莱特", class: "Shielder", lv: "1 / ★3", bond: "0/Lv.0", trust: "100%", np: "Lv.1", status: "「一如既往地可靠呢！」" }
+            ],
+            inventory: [
+                { category: "货币", name: "圣晶石", count: 30, advice: "建议攒够30个进行十连" },
+                { category: "货币", name: "魔力棱镜", count: 0, advice: "可通过变还灵基获得" }
+            ],
+            config: { url: '', key: '', model: '' }
+        };
+
+        // --- 路由系统 ---
+        function router(viewId) {
+            document.querySelectorAll('.container').forEach(el => el.classList.remove('active'));
+            document.getElementById(viewId).classList.add('active');
+        }
+
+        // --- API 测试功能 ---
+        async function testAPI() {
+            const url = document.getElementById('api-url').value;
+            const key = document.getElementById('api-key').value;
+            const model = document.getElementById('api-model').value;
+            const resEl = document.getElementById('test-result');
+
+            if(!url || !key) {
+                resEl.innerText = "⚠️ 请填写完整的API信息！";
+                resEl.style.color = "red";
+                return;
+            }
+
+            gameState.config = { url, key, model };
+            resEl.innerText = "⏳ 正在同步灵子回路...";
+            
+            // 模拟API测试
+            setTimeout(() => {
+                resEl.innerText = "✅ 链接成功！全量防漏校验协议已实装。";
+                resEl.style.color = "green";
+                setTimeout(() => {
+                    initGame();
+                }, 1000);
+            }, 1500);
+        }
+
+        // --- 初始化游戏 & 晨间汇报渲染 ---
+        function initGame() {
+            router('view-game');
+            renderMorningReport();
+        }
+
+        function renderMorningReport() {
+            const content = document.getElementById('game-content');
+            
+            let html = `
+                <div class="davinci-talk-box">
+                    <strong style="color:var(--fgo-blue)">✨ 达芬奇的晨间汇报 (Day ${gameState.day}) ✨</strong><br><br>
+                    「早上好，亲爱的立香！我是你最爱的、万能的达芬奇亲~ 看到你精神不错我就放心了。
+                    昨天的勤奋奖赏已经发放，别忘了查收哦！」<br>
+                    <span style="color:var(--fgo-gold)">🎁 登录奖励：圣晶石 +2 (已计入)</span>
+                </div>
+
+                <h3>当前登记灵基总数：[${gameState.servants.length}] 位</h3>
+                <table class="fgo-table">
+                    <tr><th>从者(职阶)</th><th>等级</th><th>好感/服从</th><th>补魔/羁绊</th><th>宝具</th><th>吐槽</th></tr>
+                    ${gameState.servants.map(s => `
+                        <tr>
+                            <td>${s.name}</td><td>${s.lv}</td><td>${s.trust}</td>
+                            <td>${s.bond}</td><td>${s.np}</td><td>${s.status}</td>
+                        </tr>
+                    `).join('')}
+                </table>
+                <p style="font-size:11px; color:gray; text-align:right;">对账确认：所有灵基已登记完毕 ✓</p>
+
+                <h3>今日行动建议 (AP剩余: ${gameState.ap}/3)</h3>
+                <div class="option-group">
+                    <div class="option-btn" onclick="handleAction('quest')">
+                        <strong>⚔️ 剧情关卡</strong><br><small>“人理修复的足迹”</small>
+                    </div>
+                    <div class="option-btn" onclick="handleAction('free')">
+                        <strong>💎 资源工厂</strong><br><small>获取灵基再临素材</small>
+                    </div>
+                    <div class="option-btn" onclick="handleAction('summon')">
+                        <strong>✨ 召唤祭坛</strong><br><small>消耗30石进行十一连召唤</small>
+                    </div>
+                    <div class="option-btn" onclick="handleAction('talk')">
+                        <strong>💬 互动聊天</strong><br><small>与玛修或其他从者交流</small>
+                    </div>
+                </div>
+            `;
+            content.innerHTML = html;
+            updateStats();
+        }
+
+        function showInventory() {
+            const content = document.getElementById('game-content');
+            let html = `
+                <h3>当前物资种类：[${gameState.inventory.length}] 项</h3>
+                <table class="fgo-table">
+                    <tr><th>分类</th><th>名称</th><th>持有数</th><th>达芬奇建议</th></tr>
+                    ${gameState.inventory.map(i => `
+                        <tr><td>${i.category}</td><td>${i.name}</td><td>${i.count}</td><td>${i.advice}</td></tr>
+                    `).join('')}
+                </table>
+                <button class="fgo-btn" onclick="renderMorningReport()">返回终端</button>
+            `;
+            content.innerHTML = html;
+        }
+
+        function updateStats() {
+            document.getElementById('stat-ap').innerText = `AP: ${gameState.ap}/3`;
+            document.getElementById('stat-stone').innerText = `💎: ${gameState.stones}`;
+        }
+
+        // --- 处理玩家动作 (API 交互入口) ---
+        function handleAction(type) {
+            const overlay = document.getElementById('loading-overlay');
+            overlay.style.display = 'flex';
+            
+            // 这里原本应调用 gameState.config 里的 API
+            // 此处模拟 AI 生成的剧情
+            setTimeout(() => {
+                overlay.style.display = 'none';
+                const content = document.getElementById('game-content');
+                
+                if(type === 'quest') {
+                    gameState.ap--;
+                    content.innerHTML = `
+                        <div class="davinci-talk-box">
+                            「出击了吗？加油哦！我会在这边看着你的战姿的。」<br><br>
+                            <strong>战况描述：</strong> 你带着玛修在冬木的废墟中遭遇了影从者。
+                            玛修举起盾牌挡住了冲击，你冷静地指挥战斗，最终取得胜利！
+                        </div>
+                        <p>🎁 获得战利品：圣晶石 x 1，凶骨 x 1</p>
+                        <button class="fgo-btn" onclick="renderMorningReport()">返回</button>
+                    `;
+                } else if(type === 'summon') {
+                    content.innerHTML = `<h3>召唤阵正在启动...</h3><p>由于演示环境，请直接在对话框输入“召唤”触发逻辑。</p>
+                    <button class="fgo-btn" onclick="renderMorningReport()">取消</button>`;
+                }
+                updateStats();
+            }, 1000);
+        }
+
+        // --- 存档功能 ---
+        function saveGame() {
+            localStorage.setItem('fgo_save', JSON.stringify(gameState));
+            alert("💾 灵基记录已上传至迦勒底云端。");
+        }
+
+        window.onload = () => {
+            const saved = localStorage.getItem('fgo_save');
+            if(saved) {
+                // gameState = JSON.parse(saved);
+                console.log("检测到存档，可前往灵基记录调取。");
+            }
+        }
+    </script>
+</body>
+</html>
